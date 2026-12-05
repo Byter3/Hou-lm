@@ -386,16 +386,20 @@ class PanelTimeoutTests(unittest.TestCase):
         reply.metaDataChanged.emit()
         self.assertEqual(self.widget._response_headers_ms, 50)
 
-    def test_model_discovery_phase_notifications_keep_connecting_label(self):
-        self.widget._request("models", "/api/models")
-        reply = self.widget._reply
-        self.clock.now = 10
-        reply.uploadProgress.emit(0, 0)
-        reply.metaDataChanged.emit()
-        reply.feed(b" ")
-        self.assertIn("Connecting", self.widget.activity_banner.title.text())
-        self.assertEqual(self.widget._response_headers_ms, 10)
-        self.assertEqual(self.widget._response_first_byte_ms, 10)
+    def test_model_discovery_phase_notifications_keep_discovery_label(self):
+        for connected, title in ((False, "Connecting"), (True, "Refreshing models")):
+            with self.subTest(connected=connected):
+                self.widget._connected = connected
+                self.widget._request("models", "/api/models")
+                reply = self.widget._reply
+                self.clock.now = 10
+                reply.uploadProgress.emit(0, 0)
+                reply.metaDataChanged.emit()
+                reply.feed(b" ")
+                self.assertIn(title, self.widget.activity_banner.title.text())
+                self.assertEqual(self.widget._response_headers_ms, 10)
+                self.assertEqual(self.widget._response_first_byte_ms, 10)
+                self.widget._abort()
 
 
 if __name__ == "__main__":

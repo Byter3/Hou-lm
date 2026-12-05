@@ -4,11 +4,11 @@
 
 ## Connect
 
-**Connections** (sliders icon): Open WebUI base URL, user API key, then select a model. Windows saves the login and reconnects on panel load. **Sign out** removes it. Use a tool-capable model; visual tasks also require image input.
+**Connections** (sliders icon): Open WebUI base URL, user API key, then select a model. Windows saves the login and reconnects on panel load. **Sign out** removes it. **Refresh models** updates the list without disconnecting or clearing your conversation. An unavailable saved model requires an explicit replacement selection. Use a tool-capable model; visual tasks also require image input.
 
 ## Controls
 
-**Ctrl+Enter** sends. Drag nodes or type `@` to reference them.
+**Ctrl+Enter** sends. Drag nodes or type `@` to reference them. Changing model or Scene access starts a separate conversation but keeps your unsent prompt and references; **New conversation** clears the composer.
 
 | Control | Function |
 | --- | --- |
@@ -30,6 +30,8 @@ History: `.houlm/<HIP filename>.json`; images: adjacent `.json.assets/`. **Save 
 Resume restores the transcript without replaying commands. Full local history is retained separately from bounded model context.
 
 ## Test auto-run, command receipts and resume
+
+Connection/composer check: draft the inspection prompt below, optionally attach a reference, then change model or toggle Scene. The draft stays; no request runs until Send. **Connections → Refresh models** keeps the selected model, conversation and draft. A rejected login enables Connect again without deleting the saved key or resending the failed request.
 
 Inspection:
 

@@ -1266,7 +1266,7 @@ class AssistantPanel(QtWidgets.QWidget):
         return heading + "\n" + diagnostic[:650] + "\n" + state, "\n".join(details)
 
     def _scene_toggled(self, enabled):
-        self._new_chat()
+        self._new_chat(preserve_draft=True)
         self._context_changed()
         self.status.setText(
             "Scene access enabled. Ask a question or describe a change."
@@ -1275,7 +1275,8 @@ class AssistantPanel(QtWidgets.QWidget):
 
     def _update_controls(self):
         busy = self._reply is not None or self._agent_history is not None
-        self.connect_button.setEnabled(not busy and not self._connected)
+        self.connect_button.setText("Refresh models" if self._connected else "Connect")
+        self.connect_button.setEnabled(not busy)
         self.disconnect_button.setEnabled(busy or self._connected)
         self.signout_button.setEnabled(bool(self.api_key.text()) or self._has_saved_key)
         self.models.setEnabled(self._connected and not busy)
@@ -1429,7 +1430,7 @@ class AssistantPanel(QtWidgets.QWidget):
         self._update_controls()
 
     def _connect(self):
-        if self._reply is not None or self._connected:
+        if self._reply is not None or self._agent_history is not None:
             return
         try:
             self._server = core.normalize_server_url(self.server_url.text())
@@ -1441,7 +1442,8 @@ class AssistantPanel(QtWidgets.QWidget):
             self.status.setText("Enter your Open WebUI API key without spaces or line breaks.")
             return
         self.server_url.setText(self._server)
-        self.status.setText("Connecting and loading permitted models...")
+        self._checkpoint()
+        self.status.setText("Refreshing permitted models..." if self._connected else "Connecting and loading permitted models...")
         self._request("models", "/api/models")
 
     def _request(self, kind, path, payload=None):
@@ -1453,7 +1455,8 @@ class AssistantPanel(QtWidgets.QWidget):
         self._request_phase_purpose = ("Continuing from %d completed tool calls. " % self._agent_tool_count
                                        if self._agent_tool_count and kind == "agent" else "")
         if kind == "models":
-            self.activity_banner.show_stage("Connecting", "Loading the models available through your studio account.")
+            self.activity_banner.show_stage("Refreshing models" if self._connected else "Connecting",
+                                            "Loading the models available through your studio account.")
         else:
             self.activity_banner.show_stage("Waiting for server", self._request_phase_purpose
                                             + "Request queued. Waiting for HTTP response headers.")
@@ -1553,6 +1556,11 @@ class AssistantPanel(QtWidgets.QWidget):
             self._failed("The server redirected the request. Enter the final Open WebUI URL and reconnect.")
             return
         if status < 200 or status >= 300:
+            # Authentication rejection needs a reconnect, not repeated sends
+            # from a panel still marked Connected. Keep the saved credential
+            # and conversation; neither a failed request nor reload replays work.
+            if status == 401:
+                self._connected = False
             self._last_error_details = core.server_error_details(
                 status, bytes(self._response), secrets=(self.api_key.text().strip(),)
             )
@@ -2106,20 +2114,25 @@ class AssistantPanel(QtWidgets.QWidget):
         preferred = self.models.findData(self._preferred_model)
         if preferred >= 0:
             self.models.setCurrentIndex(preferred)
-        elif models:
+        elif models and not self._preferred_model:
             self.models.setCurrentIndex(0)
+        else:
+            # An unavailable saved route must not silently switch providers.
+            self.models.setCurrentIndex(-1)
         self.models.blockSignals(False)
         self._connected = True
         item = self._history.active if self._history is not None else {}
-        if item.get("messages") and (item.get("server") not in ("", self._server) or item.get("model") not in ("", self.models.currentData())):
+        if item.get("messages") and (item.get("server") not in ("", self._server)
+                or (self.models.currentData() and item.get("model") not in ("", self.models.currentData()))):
             self._history_bound = False
             self._new_chat()
         elif not self._history_bound:
             self._restore_history()
         self.connection_dialog.hide()
         self.status.setText(
-            "Connected. Choose a model and ask a question."
-            if models else "Connected, but this account has no available models. Check central model access."
+            "Connected, but this account has no available models. Check central model access, then Refresh models."
+            if not models else "Your saved model is unavailable. Choose a model explicitly, or Refresh models after access is restored."
+            if self.models.currentIndex() < 0 else "Connected. Choose a model and ask a question."
         )
         self._save_preferences()
         try:
@@ -2130,7 +2143,7 @@ class AssistantPanel(QtWidgets.QWidget):
         self._checkpoint()
 
     def _save_preferences(self):
-        self._preferred_model = self.models.currentData() or ""
+        self._preferred_model = self.models.currentData() or self._preferred_model
         try:
             core.save_preferences(self._server, self._preferred_model,
                                   auto_run_commands=self.auto_run_commands.isChecked(),
@@ -2140,20 +2153,24 @@ class AssistantPanel(QtWidgets.QWidget):
 
     def _model_changed(self, unused_index):
         if self._connected:
-            self._new_chat()
+            self._new_chat(preserve_draft=True)
             self._save_preferences()
 
-    def _new_chat(self):
+    def _new_chat(self, *, preserve_draft=False):
+        # Choosing model/scene access is part of composing a request. Preserve
+        # that unsent draft while keeping prior route history separate.
+        draft = self.prompt.toPlainText() if preserve_draft else ""
+        references = copy.deepcopy(self._reference_images) if preserve_draft else []
         self._checkpoint()
         self._history_bound = False
         self._abort()
         self._clear_error_details()
         self._clear_edit_details()
         self._messages = []
-        self._reference_images = []
+        self._reference_images = references
         self._refresh_image_strip()
         self.transcript.clear()
-        self.prompt.clear()
+        self.prompt.setPlainText(draft)
         self._context.restore({})
         self._resume_note = ""
         self._omitted_messages = 0
