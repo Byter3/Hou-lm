@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1 — 5 December 2026
+
+- Preserve unsent text and images when changing model or Scene access.
+- Refresh permitted models without clearing the conversation.
+- Require explicit replacement when the saved model disappears.
+- Recover from HTTP 401 without deleting saved credentials or resending work.
+- [Detailed notes and validation](docs/releases/0.2.1.md).
+
 ## 0.2.0 — 1 November 2026
 
 - Reference image picker, drag/drop and paste, with persistent removable thumbnails for follow-ups.

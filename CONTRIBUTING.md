@@ -29,7 +29,7 @@ Offline tests use synthetic data and loopback fixtures. Missing Qt/platform depe
 python scripts/package_houdini.py
 ```
 
-Output: `dist/Hou-lm-0.2.0-houdini20.5.zip`. Use `--output PATH` for a new filename; existing archives are not overwritten. The allowlisted ZIP includes checksums. CI builds it after the test jobs pass.
+Output: `dist/Hou-lm-0.2.1-houdini20.5.zip`. Use `--output PATH` for a new filename; existing archives are not overwritten. The allowlisted ZIP includes checksums. CI builds it after the test jobs pass.
 
 `docs/package-install.md` becomes the packaged README, so keep its links valid outside a checkout. [Release checklist](docs/publishing.md).
 
@@ -62,3 +62,5 @@ Run `scripts/install_houdini.py` through the same `runpy` pattern inside Houdini
 Keep runtime, documentation and deployment changes separate. Run Qt/HOM on the UI thread; preserve the stable-host lifecycle. Keep full archives separate from bounded model context, retain exact recent results while they fit, and never replay commands on retry/resume. Routine reads must not force heavy cooks.
 
 Include a useful [test prompt](docs/houdini-panel-quickstart.md#test-auto-run-command-receipts-and-resume) for behavior changes. Use synthetic fixtures, not private scene material. [MIT](LICENSE).
+
+[Current agent handoff](docs/agent-handoff.md) · [0.2.1 release notes](docs/releases/0.2.1.md).

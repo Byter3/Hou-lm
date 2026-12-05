@@ -14,11 +14,11 @@ Clients send context, images and tool results through the service. Commands exec
 
 ## Install
 
-1. Extract the [plug-in ZIP](https://github.com/Byter3/Hou-lm/releases/download/v0.2.0/Hou-lm-0.2.0-houdini20.5.zip) into `$HOUDINI_USER_PREF_DIR/packages`: `hou-lm.json` beside `hou-lm/`.
+1. Extract the [plug-in ZIP](https://github.com/Byter3/Hou-lm/releases/download/v0.2.1/Hou-lm-0.2.1-houdini20.5.zip) into `$HOUDINI_USER_PREF_DIR/packages`: `hou-lm.json` beside `hou-lm/`.
 2. Restart Houdini; open **+ → New Pane Tab Type → Hou-lm Assistant**.
 3. In **Connections**, supply the Open WebUI base URL and user API key; select a tool-capable model.
 
-The v0.2.0 package includes reference images and native viewport capture. No additional Python dependencies.
+The v0.2.1 preview includes login recovery and draft-preserving model changes. [Release notes](docs/releases/0.2.1.md). No additional Python dependencies.
 
 ## Use
 

@@ -4,7 +4,7 @@ Houdini client for the [studio assistant backend](https://github.com/Byter3/stud
 
 ## Install
 
-1. Download the [v0.2.0 plug-in ZIP](https://github.com/Byter3/Hou-lm/releases/download/v0.2.0/Hou-lm-0.2.0-houdini20.5.zip), including reference images and native viewport capture.
+1. Download the [v0.2.1 plug-in ZIP](https://github.com/Byter3/Hou-lm/releases/download/v0.2.1/Hou-lm-0.2.1-houdini20.5.zip), with connection and composer fixes. Native acceptance of this preview is pending.
 2. With Houdini closed, extract into `$HOUDINI_USER_PREF_DIR/packages`:
 
    ```text
